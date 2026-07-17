@@ -1,0 +1,115 @@
+{
+  "description": "Test data for Feature 3: Advisor Agent & Digest Generation",
+
+  "business_context": {
+    "business_id": "biz_001",
+    "company_name": "StreamLine Analytics",
+    "product_service": "Real-time product analytics dashboard for mid-market e-commerce companies. Core features: funnel analysis, cohort retention, A/B test reporting.",
+    "ideal_customer": "E-commerce companies with 50-500 employees, $5M-$50M ARR"
+  },
+
+  "threshold_config": {
+    "business_id": "biz_001",
+    "pricing_pct": 5,
+    "materiality_level": "medium",
+    "notes": "Flag pricing changes above 5%. All product launches. Messaging only if core positioning shifts."
+  },
+
+  "candidate_changes_input": [
+    {
+      "id": "cc_001",
+      "competitor_name": "Mixpanel",
+      "signal_type": "pricing",
+      "diff_summary": "Mixpanel raised pricing across paid tiers. Growth plan increased from $25 to $28/mo (12% increase). Enterprise jumped from $833 to $999/mo (20% increase). Free tier unchanged.",
+      "previous_text": "Growth Plan: $25/mo per 10K MTUs. Enterprise: $833/mo.",
+      "current_text": "Growth Plan: $28/mo per 10K MTUs. Enterprise: $999/mo."
+    },
+    {
+      "id": "cc_002",
+      "competitor_name": "Mixpanel",
+      "signal_type": "product_launch",
+      "diff_summary": "Mixpanel launched two features: (1) AI-powered anomaly detection for funnels (2) Warehouse-native mode with Snowflake/BigQuery.",
+      "previous_text": "July 8: Bug fixes, performance improvements",
+      "current_text": "July 15: AI anomaly detection for funnels, Warehouse-native mode"
+    },
+    {
+      "id": "cc_003",
+      "competitor_name": "PostHog",
+      "signal_type": "messaging",
+      "diff_summary": "PostHog updated footer copyright year from 2025 to 2026. No other content changes.",
+      "previous_text": "Copyright 2025 PostHog Inc.",
+      "current_text": "Copyright 2026 PostHog Inc."
+    },
+    {
+      "id": "cc_004",
+      "competitor_name": "Amplitude",
+      "signal_type": "product_launch",
+      "diff_summary": "Amplitude added a new 'Session Replay' feature to their product page. Full session recording with privacy controls and heatmaps.",
+      "previous_text": "Features: Analytics, Experiment, CDP",
+      "current_text": "Features: Analytics, Experiment, CDP, Session Replay"
+    },
+    {
+      "id": "cc_005",
+      "competitor_name": "Heap",
+      "signal_type": "pricing",
+      "diff_summary": "Heap changed the label on their Growth plan from 'Growth' to 'Scale'. Pricing unchanged at $499/mo.",
+      "previous_text": "Growth: $499/mo",
+      "current_text": "Scale: $499/mo"
+    }
+  ],
+
+  "expected_digest_items": [
+    {
+      "candidate_change_id": "cc_001",
+      "headline": "Mixpanel raised prices 12-20% across paid tiers",
+      "significance": "high",
+      "relevance_score": 0.95,
+      "materiality_score": 0.88,
+      "included": true,
+      "reasoning": "Direct competitor, pricing increase well above 5% threshold, affects same buyer segment"
+    },
+    {
+      "candidate_change_id": "cc_002",
+      "headline": "Mixpanel launched AI anomaly detection and warehouse-native mode",
+      "significance": "high",
+      "relevance_score": 0.90,
+      "materiality_score": 0.85,
+      "included": true,
+      "reasoning": "Funnel anomaly detection directly overlaps with StreamLine's funnel analysis feature. Warehouse-native is a significant architectural move."
+    },
+    {
+      "candidate_change_id": "cc_004",
+      "headline": "Amplitude added Session Replay to product suite",
+      "significance": "medium",
+      "relevance_score": 0.70,
+      "materiality_score": 0.75,
+      "included": true,
+      "reasoning": "New product capability from major competitor. Not directly overlapping with StreamLine's core features but expands Amplitude's analytics offering."
+    },
+    {
+      "candidate_change_id": "cc_003",
+      "headline": "PostHog updated copyright year",
+      "significance": "low",
+      "relevance_score": 0.05,
+      "materiality_score": 0.02,
+      "included": false,
+      "reasoning": "Cosmetic change (copyright year). Not a positioning shift. Filtered out — below both relevance and materiality thresholds."
+    },
+    {
+      "candidate_change_id": "cc_005",
+      "headline": "Heap renamed Growth plan to Scale",
+      "significance": "low",
+      "relevance_score": 0.40,
+      "materiality_score": 0.10,
+      "included": false,
+      "reasoning": "Label change only, pricing unchanged. Relevant competitor but not a material change. Filtered out."
+    }
+  ],
+
+  "expected_digest_markdown": "# Competitor Digest — 2026-07-18\n\n## Mixpanel\n\n### [HIGH] Pricing: Raised prices 12-20% across paid tiers\nGrowth plan increased from $25 to $28/mo (12%). Enterprise jumped from $833 to $999/mo (20%). Free tier unchanged. Both increases exceed your 5% alert threshold and directly affect the mid-market segment you compete in.\n\n### [HIGH] Product: Launched AI anomaly detection and warehouse-native mode\nTwo significant releases on July 15:\n- **AI-powered anomaly detection for funnels** — automated alerting when funnel metrics deviate. Directly overlaps with your funnel analysis feature.\n- **Warehouse-native mode** — connect directly to Snowflake/BigQuery without data import. Architectural shift toward the modern data stack.\n\n## Amplitude\n\n### [MEDIUM] Product: Added Session Replay to product suite\nFull session recording with privacy controls and heatmaps added to their feature set. Expands their analytics offering beyond event-based data, though doesn't directly overlap with your current feature set.\n\n---\n*5 changes detected, 2 filtered as below threshold (PostHog copyright update, Heap plan rename)*",
+
+  "empty_digest_case": {
+    "candidate_changes_input": [],
+    "expected_digest_markdown": "# Competitor Digest — 2026-07-18\n\nNo meaningful changes detected this period across your monitored competitors.\n\n---\n*0 changes detected*"
+  }
+}

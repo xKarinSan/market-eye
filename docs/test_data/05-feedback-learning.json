@@ -1,0 +1,153 @@
+{
+  "description": "Test data for Feature 5: Feedback & Learning Loop",
+
+  "digest_items_for_feedback": [
+    {
+      "id": "di_001",
+      "digest_id": "digest_001",
+      "competitor_name": "Mixpanel",
+      "signal_type": "pricing",
+      "headline": "Mixpanel raised prices 12-20% across paid tiers",
+      "significance": "high"
+    },
+    {
+      "id": "di_002",
+      "digest_id": "digest_001",
+      "competitor_name": "Mixpanel",
+      "signal_type": "product_launch",
+      "headline": "Mixpanel launched AI anomaly detection and warehouse-native mode",
+      "significance": "high"
+    },
+    {
+      "id": "di_003",
+      "digest_id": "digest_001",
+      "competitor_name": "Amplitude",
+      "signal_type": "product_launch",
+      "headline": "Amplitude added Session Replay to product suite",
+      "significance": "medium"
+    }
+  ],
+
+  "feedback_actions": [
+    {
+      "id": "fb_001",
+      "digest_item_id": "di_001",
+      "business_id": "biz_001",
+      "action": "useful",
+      "reason": null,
+      "description": "User found Mixpanel pricing change useful — confirms high significance was correct"
+    },
+    {
+      "id": "fb_002",
+      "digest_item_id": "di_002",
+      "business_id": "biz_001",
+      "action": "flagged",
+      "reason": "Need to discuss warehouse-native mode in next product review",
+      "description": "User flagged for follow-up — boosted product_launch signals for Mixpanel"
+    },
+    {
+      "id": "fb_003",
+      "digest_item_id": "di_003",
+      "business_id": "biz_001",
+      "action": "not_relevant",
+      "reason": "Session replay isn't in our roadmap",
+      "description": "User dismissed — should lower future significance of non-overlapping Amplitude features"
+    }
+  ],
+
+  "accumulated_feedback_patterns": {
+    "description": "State after several weeks of feedback, used by advisor for scoring",
+    "patterns": [
+      {
+        "business_id": "biz_001",
+        "pattern_type": "signal_type",
+        "pattern_value": "messaging",
+        "dismiss_count": 5,
+        "flag_count": 1,
+        "effect": "Messaging changes for this user are frequently dismissed. Advisor should raise materiality bar for messaging signals — only include if it's a genuine positioning shift, not copy tweaks."
+      },
+      {
+        "business_id": "biz_001",
+        "pattern_type": "competitor",
+        "pattern_value": "PostHog",
+        "dismiss_count": 4,
+        "flag_count": 0,
+        "effect": "User consistently dismisses PostHog changes. Advisor should lower significance for PostHog unless the change is clearly high-materiality."
+      },
+      {
+        "business_id": "biz_001",
+        "pattern_type": "signal_type",
+        "pattern_value": "pricing",
+        "dismiss_count": 0,
+        "flag_count": 6,
+        "effect": "User flags every pricing change. Advisor should keep pricing signals at high significance even for smaller changes."
+      },
+      {
+        "business_id": "biz_001",
+        "pattern_type": "competitor",
+        "pattern_value": "Mixpanel",
+        "dismiss_count": 1,
+        "flag_count": 8,
+        "effect": "Mixpanel is the user's primary competitive concern. Advisor should keep Mixpanel significance high across all signal types."
+      }
+    ]
+  },
+
+  "scoring_adjustment_examples": [
+    {
+      "scenario": "messaging_change_with_dismiss_pattern",
+      "candidate_change": {
+        "competitor": "PostHog",
+        "signal_type": "messaging",
+        "diff_summary": "PostHog changed subheading from 'The open-source product analytics suite' to 'The open-source product analytics platform'"
+      },
+      "base_scores": { "relevance": 0.40, "materiality": 0.15 },
+      "pattern_adjustments": [
+        { "pattern": "messaging dismissed 5x", "adjustment": "materiality -0.05" },
+        { "pattern": "PostHog dismissed 4x", "adjustment": "relevance -0.10" }
+      ],
+      "adjusted_scores": { "relevance": 0.30, "materiality": 0.10 },
+      "outcome": "filtered_out",
+      "note": "Soft adjustment pushed already-borderline item below threshold"
+    },
+    {
+      "scenario": "pricing_change_with_flag_pattern",
+      "candidate_change": {
+        "competitor": "Amplitude",
+        "signal_type": "pricing",
+        "diff_summary": "Amplitude Plus plan increased from $49 to $52/mo (6% increase)"
+      },
+      "base_scores": { "relevance": 0.65, "materiality": 0.55 },
+      "pattern_adjustments": [
+        { "pattern": "pricing flagged 6x", "adjustment": "materiality +0.10" }
+      ],
+      "adjusted_scores": { "relevance": 0.65, "materiality": 0.65 },
+      "outcome": "included_medium",
+      "note": "User's pricing sensitivity boosted a moderate change to included"
+    },
+    {
+      "scenario": "big_change_overrides_dismiss_pattern",
+      "candidate_change": {
+        "competitor": "PostHog",
+        "signal_type": "messaging",
+        "diff_summary": "PostHog completely repositioned: homepage now leads with 'The AI-native analytics platform' replacing all 'open-source' messaging. New enterprise pricing page added."
+      },
+      "base_scores": { "relevance": 0.85, "materiality": 0.90 },
+      "pattern_adjustments": [
+        { "pattern": "messaging dismissed 5x", "adjustment": "materiality -0.05" },
+        { "pattern": "PostHog dismissed 4x", "adjustment": "relevance -0.10" }
+      ],
+      "adjusted_scores": { "relevance": 0.75, "materiality": 0.85 },
+      "outcome": "included_high",
+      "note": "Genuinely big change still gets through despite dismiss patterns — soft adjustment, not hard filter"
+    }
+  ],
+
+  "pattern_reset_case": {
+    "description": "User resets the PostHog dismiss pattern because PostHog just raised a Series D and is now a serious threat",
+    "before": { "pattern_value": "PostHog", "dismiss_count": 4, "flag_count": 0 },
+    "action": "User clicks 'Reset pattern' on PostHog in settings",
+    "after": { "pattern_value": "PostHog", "dismiss_count": 0, "flag_count": 0 },
+    "effect": "PostHog changes scored at base rates again, no penalty applied"
+  }
+}

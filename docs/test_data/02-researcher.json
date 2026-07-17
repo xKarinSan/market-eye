@@ -1,0 +1,142 @@
+{
+  "description": "Test data for Feature 2: Researcher Agent",
+
+  "competitor_snapshots_previous": [
+    {
+      "id": "snap_001",
+      "competitor_id": "comp_mixpanel",
+      "source_id": "src_mixpanel_pricing",
+      "signal_type": "pricing",
+      "content_hash": "a1b2c3d4e5f6",
+      "content_text": "Growth Plan: $25/mo per 10K MTUs. Enterprise: $833/mo (billed annually at $10,000/yr). Free tier: up to 1,000 MTUs.",
+      "captured_at": "2026-07-11T08:00:00Z",
+      "is_current": true
+    },
+    {
+      "id": "snap_002",
+      "competitor_id": "comp_mixpanel",
+      "source_id": "src_mixpanel_changelog",
+      "signal_type": "product_launch",
+      "content_hash": "b2c3d4e5f6a1",
+      "content_text": "## July 8, 2026\n- Bug fixes for funnel visualization\n- Performance improvements for large datasets\n\n## July 1, 2026\n- New: Custom dashboard templates\n- Improved: CSV export speed",
+      "captured_at": "2026-07-11T08:00:00Z",
+      "is_current": true
+    },
+    {
+      "id": "snap_003",
+      "competitor_id": "comp_mixpanel",
+      "source_id": "src_mixpanel_homepage",
+      "signal_type": "messaging",
+      "content_hash": "c3d4e5f6a1b2",
+      "content_text": "Mixpanel: Product Analytics for Product People. Understand how users engage with your product. Build better products with data.",
+      "captured_at": "2026-07-11T08:00:00Z",
+      "is_current": true
+    },
+    {
+      "id": "snap_004",
+      "competitor_id": "comp_amplitude",
+      "source_id": "src_amplitude_pricing",
+      "signal_type": "pricing",
+      "content_hash": "d4e5f6a1b2c3",
+      "content_text": "Starter: Free, up to 50K MTUs. Plus: $49/mo per 1,000 MTUs. Growth: Custom pricing. Enterprise: Custom pricing.",
+      "captured_at": "2026-07-11T08:00:00Z",
+      "is_current": true
+    }
+  ],
+
+  "competitor_snapshots_current": [
+    {
+      "id": "snap_005",
+      "competitor_id": "comp_mixpanel",
+      "source_id": "src_mixpanel_pricing",
+      "signal_type": "pricing",
+      "content_hash": "x9y8z7w6v5u4",
+      "content_text": "Growth Plan: $28/mo per 10K MTUs. Enterprise: $999/mo (billed annually at $11,988/yr). Free tier: up to 1,000 MTUs.",
+      "captured_at": "2026-07-18T08:00:00Z",
+      "note": "CHANGED: Growth plan $25->$28 (12% increase), Enterprise $833->$999 (20% increase)"
+    },
+    {
+      "id": "snap_006",
+      "competitor_id": "comp_mixpanel",
+      "source_id": "src_mixpanel_changelog",
+      "signal_type": "product_launch",
+      "content_hash": "y8z7w6v5u4t3",
+      "content_text": "## July 15, 2026\n- NEW: AI-powered anomaly detection for funnels\n- NEW: Warehouse-native mode (connect directly to Snowflake/BigQuery)\n\n## July 8, 2026\n- Bug fixes for funnel visualization\n- Performance improvements for large datasets\n\n## July 1, 2026\n- New: Custom dashboard templates\n- Improved: CSV export speed",
+      "captured_at": "2026-07-18T08:00:00Z",
+      "note": "CHANGED: Two new features launched — AI anomaly detection and warehouse-native mode"
+    },
+    {
+      "id": "snap_007",
+      "competitor_id": "comp_mixpanel",
+      "source_id": "src_mixpanel_homepage",
+      "signal_type": "messaging",
+      "content_hash": "c3d4e5f6a1b2",
+      "content_text": "Mixpanel: Product Analytics for Product People. Understand how users engage with your product. Build better products with data.",
+      "captured_at": "2026-07-18T08:00:00Z",
+      "note": "UNCHANGED: same hash as previous"
+    },
+    {
+      "id": "snap_008",
+      "competitor_id": "comp_amplitude",
+      "source_id": "src_amplitude_pricing",
+      "signal_type": "pricing",
+      "content_hash": "d4e5f6a1b2c3",
+      "content_text": "Starter: Free, up to 50K MTUs. Plus: $49/mo per 1,000 MTUs. Growth: Custom pricing. Enterprise: Custom pricing.",
+      "captured_at": "2026-07-18T08:00:00Z",
+      "note": "UNCHANGED: same hash as previous"
+    }
+  ],
+
+  "expected_candidate_changes": [
+    {
+      "competitor_id": "comp_mixpanel",
+      "source_id": "src_mixpanel_pricing",
+      "signal_type": "pricing",
+      "change_type": "pricing",
+      "previous_text": "Growth Plan: $25/mo per 10K MTUs. Enterprise: $833/mo (billed annually at $10,000/yr). Free tier: up to 1,000 MTUs.",
+      "current_text": "Growth Plan: $28/mo per 10K MTUs. Enterprise: $999/mo (billed annually at $11,988/yr). Free tier: up to 1,000 MTUs.",
+      "diff_summary": "Mixpanel raised pricing across paid tiers. Growth plan increased from $25 to $28/mo (12% increase). Enterprise jumped from $833 to $999/mo (20% increase, annual billing from $10,000 to $11,988). Free tier unchanged."
+    },
+    {
+      "competitor_id": "comp_mixpanel",
+      "source_id": "src_mixpanel_changelog",
+      "signal_type": "product_launch",
+      "change_type": "product_launch",
+      "previous_text": "## July 8, 2026\n- Bug fixes for funnel visualization...",
+      "current_text": "## July 15, 2026\n- NEW: AI-powered anomaly detection for funnels\n- NEW: Warehouse-native mode...",
+      "diff_summary": "Mixpanel launched two significant features on July 15: (1) AI-powered anomaly detection for funnels — automated alerting when funnel metrics deviate from expected patterns. (2) Warehouse-native mode — direct connection to Snowflake/BigQuery without data import."
+    }
+  ],
+
+  "source_down_scenario": {
+    "competitor_id": "comp_heap",
+    "source_id": "src_heap_pricing",
+    "url": "https://heap.io/pricing",
+    "error": "HTTP 503 Service Unavailable",
+    "consecutive_failures": 3,
+    "expected_behavior": "Log failure, continue with other sources, flag for user attention after 3 consecutive failures"
+  },
+
+  "run_log_examples": [
+    {
+      "id": "run_001",
+      "business_id": "biz_001",
+      "started_at": "2026-07-18T08:00:00Z",
+      "finished_at": "2026-07-18T08:02:34Z",
+      "status": "completed",
+      "sources_ok": 11,
+      "sources_failed": 1,
+      "error_detail": null
+    },
+    {
+      "id": "run_002",
+      "business_id": "biz_001",
+      "started_at": "2026-07-11T08:00:00Z",
+      "finished_at": "2026-07-11T08:01:58Z",
+      "status": "completed",
+      "sources_ok": 12,
+      "sources_failed": 0,
+      "error_detail": null
+    }
+  ]
+}

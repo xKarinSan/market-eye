@@ -1,0 +1,113 @@
+{
+  "description": "Test data for Feature 1: Onboarding Flow. Only business identity is user input — competitors, signals, and sources are discovered via web search and proposed by the system.",
+
+  "business_identity_inputs": [
+    {
+      "id": "biz_001",
+      "company_name": "StreamLine Analytics",
+      "domain": "streamlineanalytics.io",
+      "industry": "B2B SaaS",
+      "product_service": "Real-time product analytics dashboard for mid-market e-commerce companies. Core features: funnel analysis, cohort retention, A/B test reporting.",
+      "ideal_customer": "E-commerce companies with 50-500 employees, $5M-$50M ARR, using Shopify Plus or custom storefronts",
+      "operating_geo": "North America, Western Europe"
+    },
+    {
+      "id": "biz_002",
+      "company_name": "QuickShip Logistics",
+      "domain": "quickshiplogistics.com",
+      "industry": "Logistics / Supply Chain",
+      "product_service": "Last-mile delivery optimization platform for D2C brands. API-first, integrates with Shopify, WooCommerce. Core value prop: 2-day delivery at ground shipping prices.",
+      "ideal_customer": "D2C brands shipping 1,000-50,000 parcels/month in the US",
+      "operating_geo": "United States"
+    }
+  ],
+
+  "proposal_step_notes": {
+    "description": "After user submits business identity, the system uses web search to discover competitors and propose signals/sources. The test data below represents EXPECTED OUTPUTS from the proposal step — not inputs. These are what the web search + LLM should produce given the business identity above. Use these to validate proposal quality.",
+    "competitor_discovery": "The /api/onboarding/propose endpoint takes business_id, reads the stored business identity, performs web searches (e.g. 'product analytics competitors for e-commerce'), and returns proposed competitors with reasoning.",
+    "source_discovery": "For each proposed competitor, the system searches for their pricing page, changelog/release notes, and homepage. URLs are best-effort guesses that the user confirms or corrects."
+  },
+
+  "expected_proposal_output_biz_001": {
+    "note": "This is what the system SHOULD produce via web search — not hardcoded input. Use to validate that proposals are reasonable.",
+    "expected_competitor_count_range": [3, 6],
+    "expected_signal_types": ["pricing", "product_launch", "messaging"],
+    "quality_checks": [
+      "Competitors should be in the product analytics space",
+      "Competitors should serve mid-market or e-commerce customers",
+      "Each competitor should have a reasoning field explaining why it was selected",
+      "Sources should be real URLs (pricing page, changelog, homepage)",
+      "No competitor should be confirmed=true until user explicitly confirms"
+    ]
+  },
+
+  "user_confirmation_scenarios": [
+    {
+      "scenario": "accept_all",
+      "user_action": "User confirms all proposed competitors, signals, and sources as-is",
+      "expected_state": "complete"
+    },
+    {
+      "scenario": "remove_some_competitors",
+      "user_action": "User removes 2 of 5 proposed competitors, keeps the rest",
+      "expected_state": "complete",
+      "note": "Only confirmed competitors are monitored"
+    },
+    {
+      "scenario": "add_competitor",
+      "user_action": "User adds a competitor not in the proposal (e.g. a niche player the system didn't find)",
+      "added": { "name": "NicheTracker", "domain": "nichetracker.com" },
+      "expected_behavior": "System should web-search for NicheTracker's pricing/changelog/homepage and propose sources for it",
+      "expected_state": "complete (after user confirms sources for new competitor)"
+    },
+    {
+      "scenario": "fix_wrong_url",
+      "user_action": "User corrects a proposed source URL (e.g. changelog was guessed wrong)",
+      "expected_state": "complete"
+    },
+    {
+      "scenario": "partial_confirm_then_leave",
+      "user_action": "User confirms competitors but doesn't set threshold, then leaves",
+      "expected_state": "incomplete",
+      "expected_missing": ["meaningful_threshold"],
+      "note": "Next visit should ask only about threshold — NOT re-ask everything"
+    }
+  ],
+
+  "onboarding_status_cases": [
+    {
+      "case": "empty",
+      "business_id": "biz_new",
+      "expected_state": "empty",
+      "description": "Brand new user, no records at all"
+    },
+    {
+      "case": "incomplete_no_competitors",
+      "business_id": "biz_001",
+      "has_business_identity": true,
+      "has_competitors": false,
+      "has_signals": false,
+      "expected_state": "incomplete",
+      "expected_missing": ["competitors", "signals", "sources"]
+    },
+    {
+      "case": "incomplete_unconfirmed",
+      "business_id": "biz_001",
+      "has_business_identity": true,
+      "has_competitors": true,
+      "competitors_confirmed": false,
+      "expected_state": "incomplete",
+      "expected_missing": ["competitor_confirmation"]
+    },
+    {
+      "case": "complete",
+      "business_id": "biz_001",
+      "has_business_identity": true,
+      "has_competitors": true,
+      "competitors_confirmed": true,
+      "has_signals": true,
+      "has_sources": true,
+      "expected_state": "complete"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "description": "Test data for Feature 6: Configuration Management",
+
+  "competitor_crud": {
+    "add_competitor": {
+      "request": {
+        "business_id": "biz_001",
+        "name": "Pendo",
+        "domain": "pendo.io"
+      },
+      "expected_result": {
+        "competitor_id": "comp_pendo",
+        "confirmed": false,
+        "note": "New competitor starts unconfirmed. First run after confirmation captures baseline — no spurious changes reported."
+      }
+    },
+    "update_competitor": {
+      "request": {
+        "competitor_id": "comp_pendo",
+        "confirmed": true
+      },
+      "expected_side_effect": "Next researcher run includes Pendo. First capture establishes baseline snapshot (is_current=true), no candidate changes generated since there's nothing to diff against."
+    },
+    "archive_competitor": {
+      "request": {
+        "competitor_id": "comp_heap",
+        "action": "archive"
+      },
+      "expected_side_effect": "Heap excluded from future runs. All snapshots, candidate_changes, and digest_items referencing Heap are preserved for history. Heap still appears in past digests."
+    }
+  },
+
+  "source_crud": {
+    "add_source": {
+      "request": {
+        "competitor_id": "comp_mixpanel",
+        "signal_type": "product_launch",
+        "url": "https://mixpanel.com/releases"
+      },
+      "expected_result": {
+        "source_id": "src_mixpanel_releases",
+        "confirmed": false,
+        "note": "New source. First run after confirmation treats it as fresh — baseline capture, no diff."
+      }
+    },
+    "update_source_url": {
+      "request": {
+        "source_id": "src_mixpanel_changelog",
+        "url": "https://mixpanel.com/changelog/2026"
+      },
+      "expected_side_effect": "URL changed. Next run treats this as a fresh source — no prior snapshot at this URL to diff against. Previous snapshots from old URL preserved in history."
+    },
+    "remove_source": {
+      "request": {
+        "source_id": "src_heap_pricing"
+      },
+      "expected_side_effect": "Source removed. Researcher no longer fetches this URL. Snapshots preserved."
+    }
+  },
+
+  "signal_toggle": {
+    "disable_signal": {
+      "request": {
+        "business_id": "biz_001",
+        "signal_id": "sig_messaging",
+        "enabled": false
+      },
+      "expected_side_effect": "Researcher skips all messaging sources on next run. No messaging candidate_changes generated. Existing messaging history preserved."
+    },
+    "re_enable_signal": {
+      "request": {
+        "signal_id": "sig_messaging",
+        "enabled": true
+      },
+      "expected_side_effect": "Researcher resumes fetching messaging sources. If last-known snapshot exists, diffs normally. If no snapshot (sources were added while signal was off), captures baseline."
+    }
+  },
+
+  "threshold_updates": {
+    "relax_threshold": {
+      "request": {
+        "business_id": "biz_001",
+        "pricing_pct": 10,
+        "materiality_level": "high"
+      },
+      "expected_side_effect": "Advisor applies stricter filter on next run. Only pricing changes >10% flagged (was 5%). Only high-materiality items included. More items filtered out.",
+      "example_impact": {
+        "before": "Amplitude $49->$52 (6%) = included at medium significance",
+        "after": "Amplitude $49->$52 (6%) = filtered out (below 10% threshold)"
+      }
+    },
+    "tighten_threshold": {
+      "request": {
+        "business_id": "biz_001",
+        "pricing_pct": 2,
+        "materiality_level": "low"
+      },
+      "expected_side_effect": "Advisor flags more items. Even small pricing changes included. More items in digest — user may need to provide feedback to tune precision."
+    }
+  },
+
+  "business_identity_update": {
+    "product_change": {
+      "request": {
+        "business_id": "biz_001",
+        "product_service": "Real-time product analytics dashboard with AI-powered insights for mid-market e-commerce and SaaS companies."
+      },
+      "expected_side_effect": "Product description expanded to include AI and SaaS. System should prompt: 'Your product description changed. Want us to suggest updated competitors?' If yes, re-runs proposal (may suggest new SaaS analytics competitors like Datadog, FullStory)."
+    },
+    "geo_change": {
+      "request": {
+        "business_id": "biz_001",
+        "operating_geo": "North America, Western Europe, APAC"
+      },
+      "expected_side_effect": "Expanded geo. May surface region-specific competitors in future proposals. No immediate pipeline impact in v1."
+    }
+  },
+
+  "digest_preferences_update": {
+    "change_cadence": {
+      "request": {
+        "business_id": "biz_001",
+        "cadence": "daily"
+      },
+      "expected_side_effect": "Scheduler immediately updates. Next run at new cadence. Response shows new next_run time.",
+      "before": { "cadence": "weekly", "next_run": "2026-07-25T08:00:00Z" },
+      "after": { "cadence": "daily", "next_run": "2026-07-19T08:00:00Z" }
+    }
+  },
+
+  "suggest_sources_for_new_competitor": {
+    "request": {
+      "competitor_id": "comp_pendo",
+      "competitor_name": "Pendo",
+      "competitor_domain": "pendo.io",
+      "enabled_signals": ["pricing", "product_launch", "messaging"]
+    },
+    "expected_suggestions": [
+      { "signal_type": "pricing", "url": "https://pendo.io/pricing", "confidence": "high" },
+      { "signal_type": "product_launch", "url": "https://pendo.io/product-updates", "confidence": "medium" },
+      { "signal_type": "product_launch", "url": "https://pendo.io/blog", "confidence": "low" },
+      { "signal_type": "messaging", "url": "https://pendo.io", "confidence": "high" }
+    ],
+    "note": "LLM proposes URLs based on common patterns. User confirms/edits before sources are activated."
+  }
+}

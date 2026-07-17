@@ -1,0 +1,189 @@
+{
+  "description": "Test data for Feature 4: Monitoring Pipeline (Controller)",
+
+  "cold_start_guard_cases": [
+    {
+      "case": "empty_context",
+      "business_id": "biz_new",
+      "database_state": {
+        "businesses": [],
+        "competitors": [],
+        "signals": [],
+        "monitoring_config": []
+      },
+      "expected_result": {
+        "action": "onboard",
+        "missing": "all"
+      },
+      "description": "Brand new user, nothing in the database"
+    },
+    {
+      "case": "incomplete_no_competitors",
+      "business_id": "biz_001",
+      "database_state": {
+        "businesses": [
+          {
+            "id": "biz_001",
+            "company_name": "StreamLine Analytics",
+            "product_service": "Real-time product analytics dashboard"
+          }
+        ],
+        "competitors": [],
+        "signals": [
+          { "signal_type": "pricing", "enabled": true },
+          { "signal_type": "product_launch", "enabled": true },
+          { "signal_type": "messaging", "enabled": true }
+        ],
+        "monitoring_config": [
+          { "business_id": "biz_001", "digest_cadence": "weekly" }
+        ]
+      },
+      "expected_result": {
+        "action": "complete_setup",
+        "missing": ["competitors", "sources"]
+      },
+      "description": "Business identity exists, signals set, but no competitors added yet"
+    },
+    {
+      "case": "incomplete_unconfirmed_competitors",
+      "business_id": "biz_001",
+      "database_state": {
+        "businesses": [{ "id": "biz_001", "company_name": "StreamLine Analytics", "product_service": "..." }],
+        "competitors": [
+          { "name": "Mixpanel", "confirmed": false },
+          { "name": "Amplitude", "confirmed": false }
+        ],
+        "signals": [{ "signal_type": "pricing", "enabled": true }],
+        "monitoring_config": [{ "business_id": "biz_001" }]
+      },
+      "expected_result": {
+        "action": "complete_setup",
+        "missing": ["competitor_confirmation"]
+      },
+      "description": "Competitors proposed but not yet confirmed by user"
+    },
+    {
+      "case": "incomplete_no_threshold",
+      "business_id": "biz_001",
+      "database_state": {
+        "businesses": [{ "id": "biz_001", "company_name": "StreamLine Analytics", "product_service": "..." }],
+        "competitors": [
+          { "name": "Mixpanel", "confirmed": true },
+          { "name": "Amplitude", "confirmed": true }
+        ],
+        "competitor_sources": [
+          { "competitor": "Mixpanel", "url": "https://mixpanel.com/pricing", "confirmed": true }
+        ],
+        "signals": [{ "signal_type": "pricing", "enabled": true }],
+        "monitoring_config": [{ "business_id": "biz_001", "meaningful_threshold_json": null }]
+      },
+      "expected_result": {
+        "action": "complete_setup",
+        "missing": ["meaningful_threshold"]
+      },
+      "description": "Everything set except threshold — should ask targeted question, NOT re-onboard"
+    },
+    {
+      "case": "complete",
+      "business_id": "biz_001",
+      "database_state": {
+        "businesses": [{ "id": "biz_001", "company_name": "StreamLine Analytics", "product_service": "..." }],
+        "competitors": [
+          { "name": "Mixpanel", "confirmed": true },
+          { "name": "Amplitude", "confirmed": true }
+        ],
+        "competitor_sources": [
+          { "competitor": "Mixpanel", "url": "https://mixpanel.com/pricing", "confirmed": true },
+          { "competitor": "Amplitude", "url": "https://amplitude.com/pricing", "confirmed": true }
+        ],
+        "signals": [{ "signal_type": "pricing", "enabled": true }],
+        "monitoring_config": [{
+          "business_id": "biz_001",
+          "meaningful_threshold_json": "{\"pricing_pct\": 5}",
+          "digest_cadence": "weekly"
+        }]
+      },
+      "expected_result": {
+        "action": "run_pipeline"
+      },
+      "description": "All config present and confirmed — pipeline should run"
+    }
+  ],
+
+  "pipeline_run_scenarios": [
+    {
+      "scenario": "successful_full_run",
+      "business_id": "biz_001",
+      "expected_flow": [
+        "controller.check_context_completeness -> 'complete'",
+        "controller.create_run -> run_003",
+        "researcher.run(biz_001, run_003) -> 2 candidate changes",
+        "advisor.run(biz_001, run_003, changes) -> digest with 2 items",
+        "controller.deliver_digest -> delivered",
+        "controller.complete_run(run_003, 'completed')"
+      ],
+      "expected_run_log": {
+        "id": "run_003",
+        "status": "completed",
+        "sources_ok": 12,
+        "sources_failed": 0
+      }
+    },
+    {
+      "scenario": "partial_success_source_down",
+      "business_id": "biz_001",
+      "failed_sources": [
+        { "competitor": "Heap", "url": "https://heap.io/pricing", "error": "HTTP 503" }
+      ],
+      "expected_flow": [
+        "controller.check_context_completeness -> 'complete'",
+        "researcher.run -> 2 changes (Heap pricing skipped)",
+        "advisor.run -> digest with 2 items + note about Heap failure",
+        "controller.complete_run(status='completed')"
+      ],
+      "expected_run_log": {
+        "status": "completed",
+        "sources_ok": 11,
+        "sources_failed": 1,
+        "error_detail": null
+      },
+      "description": "Run still produces digest from available data. Failed source noted."
+    },
+    {
+      "scenario": "researcher_agent_failure",
+      "business_id": "biz_001",
+      "error": "LLM API rate limit exceeded",
+      "expected_flow": [
+        "controller.check_context_completeness -> 'complete'",
+        "researcher.run -> raises Exception",
+        "controller.complete_run(status='failed', error='LLM API rate limit exceeded')"
+      ],
+      "expected_run_log": {
+        "status": "failed",
+        "error_detail": "LLM API rate limit exceeded"
+      },
+      "description": "No retry — next scheduled run is the retry"
+    }
+  ],
+
+  "schedule_configs": [
+    {
+      "business_id": "biz_001",
+      "cadence": "weekly",
+      "next_run": "2026-07-25T08:00:00Z",
+      "last_run": "2026-07-18T08:00:00Z"
+    },
+    {
+      "business_id": "biz_002",
+      "cadence": "daily",
+      "next_run": "2026-07-19T08:00:00Z",
+      "last_run": "2026-07-18T08:00:00Z"
+    },
+    {
+      "business_id": "biz_003",
+      "cadence": "biweekly",
+      "next_run": "2026-08-01T08:00:00Z",
+      "last_run": "2026-07-18T08:00:00Z"
+    }
+  ]
+}
