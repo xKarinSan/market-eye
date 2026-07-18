@@ -1,0 +1,7 @@
+.playwright-mcp
+.env
+backend/data/
+backend/venv/
+node_modules/
+.next/
+__pycache__/
