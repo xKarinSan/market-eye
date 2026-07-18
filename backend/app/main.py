@@ -1,14 +1,21 @@
+import logging
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
 
 load_dotenv()
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+    datefmt="%H:%M:%S",
+)
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
-from app.routers import onboarding
+from app.routers import onboarding, researcher
 
 
 @asynccontextmanager
@@ -28,3 +35,4 @@ app.add_middleware(
 )
 
 app.include_router(onboarding.router)
+app.include_router(researcher.router)

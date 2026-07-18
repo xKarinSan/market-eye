@@ -69,6 +69,47 @@ async def init_db():
                 updated_at TIMESTAMP,
                 FOREIGN KEY (business_id) REFERENCES businesses(id)
             );
+
+            CREATE TABLE IF NOT EXISTS competitor_snapshots (
+                id TEXT PRIMARY KEY,
+                competitor_id TEXT NOT NULL,
+                source_id TEXT NOT NULL,
+                signal_type TEXT NOT NULL,
+                content_hash TEXT NOT NULL,
+                content_text TEXT NOT NULL,
+                captured_at TIMESTAMP NOT NULL,
+                is_current BOOLEAN DEFAULT TRUE,
+                FOREIGN KEY (competitor_id) REFERENCES competitors(id),
+                FOREIGN KEY (source_id) REFERENCES competitor_sources(id)
+            );
+
+            CREATE TABLE IF NOT EXISTS run_log (
+                id TEXT PRIMARY KEY,
+                business_id TEXT NOT NULL,
+                started_at TIMESTAMP,
+                finished_at TIMESTAMP,
+                status TEXT NOT NULL,
+                sources_ok INTEGER DEFAULT 0,
+                sources_failed INTEGER DEFAULT 0,
+                error_detail TEXT,
+                FOREIGN KEY (business_id) REFERENCES businesses(id)
+            );
+
+            CREATE TABLE IF NOT EXISTS candidate_changes (
+                id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                competitor_id TEXT NOT NULL,
+                source_id TEXT NOT NULL,
+                signal_type TEXT NOT NULL,
+                change_type TEXT NOT NULL,
+                previous_text TEXT,
+                current_text TEXT,
+                diff_summary TEXT,
+                detected_at TIMESTAMP,
+                FOREIGN KEY (run_id) REFERENCES run_log(id),
+                FOREIGN KEY (competitor_id) REFERENCES competitors(id),
+                FOREIGN KEY (source_id) REFERENCES competitor_sources(id)
+            );
         """)
         await db.commit()
     finally:

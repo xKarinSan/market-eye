@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Eye, ArrowLeft } from "lucide-react";
+import { Eye, ArrowLeft, Search } from "lucide-react";
 
 export default function DashboardPage() {
   const [companyName, setCompanyName] = useState<string | null>(null);
@@ -39,13 +39,22 @@ export default function DashboardPage() {
             <p className="text-gray-500 mb-8">
               Your competitor monitoring is running in the background.
             </p>
-            <Link
-              href="/onboarding"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Onboarding
-            </Link>
+            <div className="flex items-center justify-center gap-4">
+              <Link
+                href="/dashboard/runs"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+              >
+                <Search className="h-4 w-4" />
+                Research Runs
+              </Link>
+              <Link
+                href="/onboarding"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to Onboarding
+              </Link>
+            </div>
           </div>
         </div>
       </main>

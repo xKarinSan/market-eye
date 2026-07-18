@@ -91,3 +91,63 @@ export function confirmOnboarding(data: ConfirmInput): Promise<ConfirmResponse> 
 export function getOnboardingStatus(businessId: string): Promise<StatusResponse> {
   return request(`/api/onboarding/status/${businessId}`);
 }
+
+// --- Researcher ---
+
+export interface RunResponse {
+  run_id: string;
+}
+
+export interface CandidateChange {
+  id: string;
+  competitor_id: string;
+  competitor_name: string;
+  source_id: string;
+  signal_type: string;
+  change_type: string;
+  previous_text: string | null;
+  current_text: string | null;
+  diff_summary: string | null;
+  detected_at: string;
+}
+
+export interface RunDetail {
+  id: string;
+  business_id: string;
+  started_at: string | null;
+  finished_at: string | null;
+  status: string;
+  sources_ok: number;
+  sources_failed: number;
+  error_detail: string | null;
+  candidate_changes: CandidateChange[];
+}
+
+export interface RunSummary {
+  id: string;
+  started_at: string | null;
+  finished_at: string | null;
+  status: string;
+  sources_ok: number;
+  sources_failed: number;
+  changes_found: number;
+}
+
+export interface RunListResponse {
+  runs: RunSummary[];
+}
+
+export function triggerRun(businessId: string): Promise<RunResponse> {
+  return request("/api/researcher/run", {
+    method: "POST",
+    body: JSON.stringify({ business_id: businessId }),
+  });
+}
+
+export function listRuns(businessId: string): Promise<RunListResponse> {
+  return request(`/api/researcher/runs/${businessId}`);
+}
+
+export function getRunDetail(runId: string): Promise<RunDetail> {
+  return request(`/api/researcher/run/${runId}`);
+}

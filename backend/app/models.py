@@ -71,3 +71,67 @@ class ConfirmResponse(BaseModel):
 class StatusResponse(BaseModel):
     state: str  # "empty" | "incomplete" | "complete"
     missing_fields: list[str] | None = None
+
+
+# --- Researcher Models ---
+
+class RunRequest(BaseModel):
+    business_id: str
+
+
+class RunResponse(BaseModel):
+    run_id: str
+
+
+class CandidateChangeOut(BaseModel):
+    id: str
+    competitor_id: str
+    competitor_name: str
+    source_id: str
+    signal_type: str
+    change_type: str
+    previous_text: str | None = None
+    current_text: str | None = None
+    diff_summary: str | None = None
+    detected_at: str
+
+
+class RunDetailResponse(BaseModel):
+    id: str
+    business_id: str
+    started_at: str | None = None
+    finished_at: str | None = None
+    status: str
+    sources_ok: int
+    sources_failed: int
+    error_detail: str | None = None
+    candidate_changes: list[CandidateChangeOut]
+
+
+class RunSummary(BaseModel):
+    id: str
+    started_at: str | None = None
+    finished_at: str | None = None
+    status: str
+    sources_ok: int
+    sources_failed: int
+    changes_found: int
+
+
+class RunListResponse(BaseModel):
+    runs: list[RunSummary]
+
+
+class SnapshotOut(BaseModel):
+    id: str
+    source_id: str
+    signal_type: str
+    content_hash: str
+    content_text: str
+    captured_at: str
+    is_current: bool
+
+
+class SnapshotListResponse(BaseModel):
+    competitor_id: str
+    snapshots: list[SnapshotOut]
