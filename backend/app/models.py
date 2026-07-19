@@ -135,3 +135,185 @@ class SnapshotOut(BaseModel):
 class SnapshotListResponse(BaseModel):
     competitor_id: str
     snapshots: list[SnapshotOut]
+
+
+# --- Feature 3: Advisor & Digest Models ---
+
+class DigestItemOut(BaseModel):
+    id: str
+    candidate_change_id: str | None = None
+    competitor_name: str
+    signal_type: str
+    headline: str
+    detail: str | None = None
+    significance: str  # 'high' | 'medium' | 'low'
+    relevance_score: float | None = None
+    materiality_score: float | None = None
+    included: bool
+
+
+class DigestOut(BaseModel):
+    id: str
+    business_id: str
+    run_id: str
+    content_md: str
+    created_at: str | None = None
+    delivered: bool
+    delivered_at: str | None = None
+    items: list[DigestItemOut]
+
+
+class DigestSummary(BaseModel):
+    id: str
+    run_id: str
+    created_at: str | None = None
+    delivered: bool
+    item_count: int
+    high_count: int
+
+
+class DigestListResponse(BaseModel):
+    digests: list[DigestSummary]
+
+
+# --- Feature 4: Pipeline Models ---
+
+class PipelineRunRequest(BaseModel):
+    business_id: str
+
+
+class PipelineRunResponse(BaseModel):
+    run_id: str
+    status: str
+
+
+class PipelineStatusResponse(BaseModel):
+    state: str  # 'idle' | 'running'
+    last_run_id: str | None = None
+    last_run_at: str | None = None
+    last_run_status: str | None = None
+    digest_id: str | None = None
+    next_run_at: str | None = None
+
+
+class ScheduleResponse(BaseModel):
+    cadence: str
+    next_run_at: str | None = None
+
+
+class ScheduleUpdateRequest(BaseModel):
+    cadence: str  # 'daily' | 'weekly' | 'biweekly'
+
+
+# --- Feature 5: Feedback Models ---
+
+class FeedbackCreateRequest(BaseModel):
+    digest_item_id: str
+    action: str  # 'flagged' | 'dismissed' | 'useful' | 'not_relevant'
+    reason: str | None = None
+
+
+class FeedbackCreateResponse(BaseModel):
+    id: str
+
+
+class FeedbackPatternOut(BaseModel):
+    id: str
+    pattern_type: str
+    pattern_value: str
+    dismiss_count: int
+    flag_count: int
+    last_updated: str | None = None
+
+
+class FeedbackPatternsResponse(BaseModel):
+    patterns: list[FeedbackPatternOut]
+
+
+class FeedbackHistoryItem(BaseModel):
+    id: str
+    digest_item_id: str
+    action: str
+    reason: str | None = None
+    created_at: str | None = None
+    competitor_name: str | None = None
+    signal_type: str | None = None
+    headline: str | None = None
+
+
+class FeedbackHistoryResponse(BaseModel):
+    feedback: list[FeedbackHistoryItem]
+
+
+# --- Feature 6: Configuration Models ---
+
+class CompetitorOut(BaseModel):
+    id: str
+    name: str
+    website: str | None = None
+    confirmed: bool
+    archived: bool
+    source_count: int
+    created_at: str | None = None
+
+
+class CompetitorCreateRequest(BaseModel):
+    name: str
+    domain: str | None = None
+
+
+class CompetitorCreateResponse(BaseModel):
+    competitor_id: str
+
+
+class CompetitorUpdateRequest(BaseModel):
+    name: str | None = None
+    domain: str | None = None
+    confirmed: bool | None = None
+
+
+class SourceCreateRequest(BaseModel):
+    signal_type: str
+    url: str
+
+
+class SourceCreateResponse(BaseModel):
+    source_id: str
+
+
+class SourceUpdateRequest(BaseModel):
+    url: str | None = None
+    confirmed: bool | None = None
+
+
+class SignalUpdateRequest(BaseModel):
+    enabled: bool
+
+
+class ThresholdResponse(BaseModel):
+    pricing_pct: int | None = None
+    materiality_level: str | None = None
+
+
+class ThresholdUpdateRequest(BaseModel):
+    pricing_pct: int | None = None
+    materiality_level: str | None = None
+
+
+class BusinessUpdateRequest(BaseModel):
+    company_name: str | None = None
+    domain: str | None = None
+    industry: str | None = None
+    product_service: str | None = None
+    ideal_customer: str | None = None
+    operating_geo: str | None = None
+
+
+class DigestPrefsResponse(BaseModel):
+    cadence: str
+    channel: str
+
+
+class DigestPrefsUpdateRequest(BaseModel):
+    cadence: str | None = None
+    channel: str | None = None

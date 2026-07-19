@@ -110,7 +110,83 @@ async def init_db():
                 FOREIGN KEY (competitor_id) REFERENCES competitors(id),
                 FOREIGN KEY (source_id) REFERENCES competitor_sources(id)
             );
+
+            -- Feature 3: Advisor & Digest
+            CREATE TABLE IF NOT EXISTS digests (
+                id TEXT PRIMARY KEY,
+                business_id TEXT NOT NULL,
+                run_id TEXT NOT NULL,
+                content_md TEXT NOT NULL,
+                created_at TIMESTAMP,
+                delivered BOOLEAN DEFAULT FALSE,
+                delivered_at TIMESTAMP,
+                FOREIGN KEY (business_id) REFERENCES businesses(id),
+                FOREIGN KEY (run_id) REFERENCES run_log(id)
+            );
+
+            CREATE TABLE IF NOT EXISTS digest_items (
+                id TEXT PRIMARY KEY,
+                digest_id TEXT NOT NULL,
+                candidate_change_id TEXT,
+                competitor_name TEXT NOT NULL,
+                signal_type TEXT NOT NULL,
+                headline TEXT NOT NULL,
+                detail TEXT,
+                significance TEXT NOT NULL,
+                relevance_score REAL,
+                materiality_score REAL,
+                included BOOLEAN DEFAULT TRUE,
+                FOREIGN KEY (digest_id) REFERENCES digests(id),
+                FOREIGN KEY (candidate_change_id) REFERENCES candidate_changes(id)
+            );
+
+            CREATE TABLE IF NOT EXISTS change_history (
+                id TEXT PRIMARY KEY,
+                business_id TEXT NOT NULL,
+                competitor_id TEXT NOT NULL,
+                signal_type TEXT NOT NULL,
+                change_summary TEXT NOT NULL,
+                significance TEXT,
+                detected_at TIMESTAMP,
+                digest_id TEXT,
+                FOREIGN KEY (business_id) REFERENCES businesses(id),
+                FOREIGN KEY (competitor_id) REFERENCES competitors(id),
+                FOREIGN KEY (digest_id) REFERENCES digests(id)
+            );
+
+            -- Feature 5: Feedback & Learning
+            CREATE TABLE IF NOT EXISTS digest_feedback (
+                id TEXT PRIMARY KEY,
+                digest_item_id TEXT NOT NULL,
+                business_id TEXT NOT NULL,
+                action TEXT NOT NULL,
+                reason TEXT,
+                created_at TIMESTAMP,
+                FOREIGN KEY (digest_item_id) REFERENCES digest_items(id),
+                FOREIGN KEY (business_id) REFERENCES businesses(id)
+            );
+
+            CREATE TABLE IF NOT EXISTS feedback_patterns (
+                id TEXT PRIMARY KEY,
+                business_id TEXT NOT NULL,
+                pattern_type TEXT NOT NULL,
+                pattern_value TEXT NOT NULL,
+                dismiss_count INTEGER DEFAULT 0,
+                flag_count INTEGER DEFAULT 0,
+                last_updated TIMESTAMP,
+                FOREIGN KEY (business_id) REFERENCES businesses(id)
+            );
+
         """)
+
+        # Feature 6: add archived column to competitors if not present
+        cursor = await db.execute("PRAGMA table_info(competitors)")
+        columns = [row[1] for row in await cursor.fetchall()]
+        if "archived" not in columns:
+            await db.execute(
+                "ALTER TABLE competitors ADD COLUMN archived BOOLEAN DEFAULT FALSE"
+            )
+
         await db.commit()
     finally:
         await db.close()
